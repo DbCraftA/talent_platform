@@ -3,6 +3,7 @@ import { getMockMissionCandidate } from './adminCandidateService.js'
 import { cancelMockAdminInvitation, createMockAdminInvitation, getMockAdminInvitation, getMockAdminInvitationResponse } from './adminInvitationService.js'
 import { demoEngagements } from '../mocks/engagements.js'
 import { getMockInvitationResponses } from './engagementService.js'
+import { isPortalDemoEnabled } from '../lib/portalDemo.js'
 
 const prefix = 'wenovat:admin-shortlist:v1:'
 const retained = new Map()
@@ -59,7 +60,7 @@ function valid(record, mission) {
 }
 
 function recordFor(mission) {
-  if (import.meta.env?.PROD) return empty()
+  if (!isPortalDemoEnabled) return empty()
   const target = storage()
   if (target !== activeStorage) { retained.clear(); activeStorage = target }
   let saved
@@ -105,7 +106,7 @@ export function getMockAdminShortlist(missionId) {
 }
 
 function update(missionId, session, change) {
-  if (import.meta.env?.PROD || session?.role !== 'ADMIN') throw new Error('Action réservée à l’administrateur de démonstration.')
+  if (!isPortalDemoEnabled || session?.role !== 'ADMIN') throw new Error('Action réservée à l’administrateur de démonstration.')
   const mission = getMockAdminMission(missionId)
   if (!mission) throw new Error('Mission fictive introuvable.')
   const record = recordFor(mission)
@@ -164,7 +165,7 @@ export function removeMockShortlistCandidate(missionId, talentId, session) {
 }
 
 export function clearIneligibleMockShortlistCandidates(missionId, session) {
-  if (import.meta.env?.PROD || session?.role !== 'ADMIN') throw new Error('Action réservée à l’administrateur de démonstration.')
+  if (!isPortalDemoEnabled || session?.role !== 'ADMIN') throw new Error('Action réservée à l’administrateur de démonstration.')
   const shortlist = getMockAdminShortlist(missionId)
   if (!shortlist) throw new Error('Mission fictive introuvable.')
   const mission = getMockAdminMission(missionId)

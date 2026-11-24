@@ -1,6 +1,7 @@
 import { adminTalentExamples, demoTalent, expertiseOptions } from '../mocks/talents.js'
 import { getMockAdminQualification, getMockQualification } from './qualificationService.js'
 import { getStoredExternalTalent, listStoredExternalTalents, storeExternalTalent } from './externalTalentStore.js'
+import { isPortalDemoEnabled } from '../lib/portalDemo.js'
 
 const storagePrefix = 'wenovat:talent-onboarding:v1:'
 const drafts = new Map()
@@ -103,7 +104,7 @@ export function getMockAdminTalentById(id) {
 }
 
 export function createMockExternalTalent(input, session) {
-  if (import.meta.env?.PROD || session?.role !== 'ADMIN') throw new Error('Création réservée à l’administrateur de démonstration.')
+  if (!isPortalDemoEnabled || session?.role !== 'ADMIN') throw new Error('Création réservée à l’administrateur de démonstration.')
   const firstName = cleanString(input?.firstName)
   const lastName = cleanString(input?.lastName)
   const architectTitle = cleanString(input?.architectTitle)

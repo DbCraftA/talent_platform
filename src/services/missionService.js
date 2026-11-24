@@ -2,6 +2,7 @@ import { demoEngagements } from '../mocks/engagements.js'
 import { getMockInvitationResponses } from './engagementService.js'
 import { listMockPublishedMissions } from './adminMissionService.js'
 import { listMockAdminInvitations } from './adminInvitationService.js'
+import { isPortalDemoEnabled } from '../lib/portalDemo.js'
 
 const applicationPrefix = 'wenovat:mission-applications:v1:'
 const applications = new Map()
@@ -54,7 +55,7 @@ export function getPublicMissionSnapshot(mission) {
 }
 
 export function applyToMockMission(missionId, talent, missions = listMockPublishedMissions(), engagements = demoEngagements) {
-  if (import.meta.env?.PROD || !talent?.id || talent.source !== 'WENOVAT') throw new Error('Candidature de démonstration indisponible.')
+  if (!isPortalDemoEnabled || !talent?.id || talent.source !== 'WENOVAT') throw new Error('Candidature de démonstration indisponible.')
   if (!getAccessibleMission(missionId, talent, missions, engagements)) throw new Error('Cette mission n’est pas accessible.')
 
   const alreadyApplied = engagements.some((engagement) =>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getMockSession, mockAuthService, mockRegisterFreelance } from '../src/services/authService.js'
+import { clearMockSession, getMockSession, mockAuthService, mockRegisterFreelance } from '../src/services/authService.js'
 import { demoAccounts } from '../src/mocks/session.js'
 
 test('le compte freelance de démonstration ouvre /espace sans conserver le mot de passe', async () => {
@@ -31,8 +31,31 @@ test('les champs invalides et un compte différent sont refusés', async () => {
   await assert.rejects(mockAuthService({ accountId: 'demo-admin', email: 'freelance@demo.wenovat.fr', password: 'x' }, true, demoAccounts), /ne correspond pas/)
 })
 
-test('aucune connexion mock ne fonctionne hors du développement', async () => {
+test('aucune connexion mock ne fonctionne quand la démonstration est désactivée', async () => {
   await assert.rejects(mockAuthService({ accountId: 'demo-admin', email: 'admin@demo.wenovat.fr', password: 'x' }, false), /indisponible/)
+})
+
+test('la session est restaurée depuis le stockage sans conserver le mot de passe', async () => {
+  const original = globalThis.localStorage
+  const values = new Map()
+  globalThis.localStorage = {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key),
+  }
+  try {
+    clearMockSession()
+    await mockAuthService({ accountId: 'demo-admin', email: 'admin@demo.wenovat.fr', password: 'secret fictif' })
+    const stored = JSON.parse(values.get('wenovat:demo-session:v1'))
+    assert.deepEqual(stored, { id: 'demo-admin', email: 'admin@demo.wenovat.fr', role: 'ADMIN' })
+    clearMockSession()
+    values.set('wenovat:demo-session:v1', JSON.stringify(stored))
+    assert.deepEqual(getMockSession(), stored)
+  } finally {
+    clearMockSession()
+    if (original === undefined) delete globalThis.localStorage
+    else globalThis.localStorage = original
+  }
 })
 
 test('inscription freelance de démonstration sans secret et sans qualification', async () => {

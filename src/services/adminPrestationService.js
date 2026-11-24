@@ -2,6 +2,7 @@ import { demoPrestations } from '../mocks/engagements.js'
 import { getMockAdminMission } from './adminMissionService.js'
 import { getMockAdminTalentById } from './talentService.js'
 import { getMockOrganizationById } from './businessService.js'
+import { isPortalDemoEnabled } from '../lib/portalDemo.js'
 
 const storageKey = 'wenovat:admin-prestation-transfers:v1'
 let activeStorage
@@ -71,7 +72,7 @@ export function listMockAdminPrestations() {
 }
 
 export function transferMockCommercialOwner(id, newOwner, session) {
-  if (import.meta.env?.PROD || session?.role !== 'ADMIN') throw new Error('Action réservée à l’administrateur de démonstration.')
+  if (!isPortalDemoEnabled || session?.role !== 'ADMIN') throw new Error('Action réservée à l’administrateur de démonstration.')
   const prestation = listMockAdminPrestations().find((item) => item.id === id)
   if (!prestation) throw new Error('Prestation fictive introuvable.')
   if (typeof newOwner !== 'string' || !newOwner.trim() || newOwner.trim().length > 120) throw new Error('Renseignez un responsable commercial (120 caractères maximum).')

@@ -1,5 +1,6 @@
 import { demoOrganizations, demoOrganizationServices, organizationCollaborationOptions, organizationProvenanceOptions } from '../mocks/organizations.js'
 import { listMockAdminMissions, renameMockAdminMissionOrganization, setMockAdminMissionRelations } from './adminMissionService.js'
+import { isPortalDemoEnabled } from '../lib/portalDemo.js'
 
 const storageKey = 'wenovat:admin-organizations:v1'
 const exampleStorageKey = 'wenovat:admin-organization-overrides:v1'
@@ -126,7 +127,7 @@ function savedOrganizations() {
 }
 
 function requireAdmin(session) {
-  if (import.meta.env?.PROD || session?.role !== 'ADMIN') throw new Error('Action réservée à l’administrateur de démonstration.')
+  if (!isPortalDemoEnabled || session?.role !== 'ADMIN') throw new Error('Action réservée à l’administrateur de démonstration.')
 }
 
 function validateFields({ name, types, contactName = '', contactRole = '', provenance, provenanceDetail = '', collaborationStatus }, excludeId = null) {

@@ -2,6 +2,7 @@ import { demoEngagements } from '../mocks/engagements.js'
 import { getAccessibleMissions, getMockMissionApplications, getPublicMissionSnapshot } from './missionService.js'
 import { listMockPublishedMissions } from './adminMissionService.js'
 import { listMockAdminInvitations } from './adminInvitationService.js'
+import { isPortalDemoEnabled } from '../lib/portalDemo.js'
 
 const storagePrefix = 'wenovat:engagements:v1:'
 const responses = new Map()
@@ -53,7 +54,7 @@ export function getMockEngagements(talent, engagements = demoEngagements, missio
 }
 
 export function respondToMockInvitation(talent, invitationId, answer, engagements = demoEngagements, missions, question = '') {
-  if (import.meta.env?.PROD || !['INTERESTED', 'UNAVAILABLE', 'QUESTION'].includes(answer)) throw new Error('Réponse indisponible.')
+  if (!isPortalDemoEnabled || !['INTERESTED', 'UNAVAILABLE', 'QUESTION'].includes(answer)) throw new Error('Réponse indisponible.')
   if (answer === 'QUESTION' && (typeof question !== 'string' || !question.trim())) throw new Error('Saisissez votre question avant de l’enregistrer.')
   const { invitations } = getMockEngagements(talent, engagements, missions)
   if (!invitations.some((item) => item.id === invitationId && item.status === 'PENDING')) throw new Error('Invitation indisponible.')

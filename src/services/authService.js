@@ -1,3 +1,5 @@
+import { isPortalDemoEnabled } from '../lib/portalDemo.js'
+
 let currentSession = null
 const sessionKey = 'wenovat:demo-session:v1'
 
@@ -9,9 +11,9 @@ function persistSession() {
   }
 }
 
-export async function mockAuthService({ email, password, accountId }, isDev = import.meta.env.DEV, accounts) {
-  if (!isDev) {
-    throw new Error('La connexion de démonstration est indisponible hors du mode développement.')
+export async function mockAuthService({ email, password, accountId }, demoEnabled = isPortalDemoEnabled, accounts) {
+  if (!isPortalDemoEnabled || !demoEnabled) {
+    throw new Error('La connexion de démonstration est indisponible sur ce déploiement.')
   }
 
   const normalizedEmail = email?.trim().toLowerCase() ?? ''
@@ -22,7 +24,7 @@ export async function mockAuthService({ email, password, accountId }, isDev = im
     throw new Error('Saisissez un mot de passe pour continuer.')
   }
 
-  const demoAccounts = accounts ?? (import.meta.env.DEV ? (await import('../mocks/session.js')).demoAccounts : [])
+  const demoAccounts = accounts ?? (demoEnabled ? (await import('../mocks/session.js')).demoAccounts : [])
   const account = demoAccounts.find((entry) => entry.id === accountId && entry.email === normalizedEmail)
   if (!account) {
     throw new Error('Ce compte de démonstration ne correspond pas à l’adresse e-mail saisie.')
@@ -33,9 +35,9 @@ export async function mockAuthService({ email, password, accountId }, isDev = im
   return { session: { ...currentSession }, destination: account.destination }
 }
 
-export async function mockRegisterFreelance({ lastName, firstName, email, password, consent, specialty }, isDev = import.meta.env.DEV) {
-  if (!isDev) {
-    throw new Error('L’inscription de démonstration est indisponible hors du mode développement.')
+export async function mockRegisterFreelance({ lastName, firstName, email, password, consent, specialty }, demoEnabled = isPortalDemoEnabled) {
+  if (!isPortalDemoEnabled || !demoEnabled) {
+    throw new Error('L’inscription de démonstration est indisponible sur ce déploiement.')
   }
 
   const normalizedLastName = lastName?.trim() ?? ''
@@ -69,7 +71,10 @@ export async function mockRegisterFreelance({ lastName, firstName, email, passwo
 }
 
 export function getMockSession() {
-  if (import.meta.env?.PROD) return null
+  if (!isPortalDemoEnabled) {
+    currentSession = null
+    return null
+  }
   if (!currentSession) {
     try {
       const stored = JSON.parse(globalThis.localStorage?.getItem(sessionKey) ?? 'null')

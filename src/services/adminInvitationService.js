@@ -3,6 +3,7 @@ import { getMockPublishedMission, listMockAdminMissions } from './adminMissionSe
 import { getMockTalent } from './talentService.js'
 import { getMockMissionApplications } from './missionService.js'
 import { getMockInvitationResponses } from './engagementService.js'
+import { isPortalDemoEnabled } from '../lib/portalDemo.js'
 
 const prefix = 'wenovat:admin-invitation:v1:'
 const retained = new Map()
@@ -20,7 +21,7 @@ function valid(entry, missionId) {
 }
 
 export function getMockAdminInvitation(missionId) {
-  if (import.meta.env?.PROD || typeof missionId !== 'string') return null
+  if (!isPortalDemoEnabled || typeof missionId !== 'string') return null
   let saved
   const target = storage()
   if (target !== activeStorage) { retained.clear(); activeStorage = target }
@@ -37,7 +38,7 @@ export function getMockAdminInvitationResponse(missionId) {
 }
 
 export function listMockAdminInvitations(talentId) {
-  if (talentId !== 'demo-freelance' || import.meta.env?.PROD) return []
+  if (talentId !== 'demo-freelance' || !isPortalDemoEnabled) return []
   const target = storage()
   if (target !== activeStorage) { retained.clear(); activeStorage = target }
   return [...new Set([...listMockAdminMissions().map((mission) => mission.id), ...retained.keys()])]
@@ -58,7 +59,7 @@ export function hasExistingMockEngagement(missionId) {
 }
 
 export function createMockAdminInvitation(missionId, session) {
-  if (import.meta.env?.PROD || session?.role !== 'ADMIN') throw new Error('Invitation réservée à l’administrateur de démonstration.')
+  if (!isPortalDemoEnabled || session?.role !== 'ADMIN') throw new Error('Invitation réservée à l’administrateur de démonstration.')
   const mission = getMockPublishedMission(missionId)
   const talent = getMockTalent({ id: 'demo-freelance', role: 'FREELANCE' })
   if (!mission || talent?.source !== 'WENOVAT' || (mission.access === 'PREMIUM' && talent.qualificationStatus !== 'QUALIFIED')) return null
@@ -70,7 +71,7 @@ export function createMockAdminInvitation(missionId, session) {
 }
 
 export function cancelMockAdminInvitation(missionId, session) {
-  if (import.meta.env?.PROD || session?.role !== 'ADMIN') throw new Error('Action réservée à l’administrateur de démonstration.')
+  if (!isPortalDemoEnabled || session?.role !== 'ADMIN') throw new Error('Action réservée à l’administrateur de démonstration.')
   const previous = getMockAdminInvitation(missionId)
   return previous?.status === 'PENDING' ? persist({ ...previous, status: 'CANCELLED' }) : previous
 }

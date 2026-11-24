@@ -1,4 +1,5 @@
 import { expertiseOptions } from '../mocks/talents.js'
+import { isPortalDemoEnabled } from '../lib/portalDemo.js'
 
 const storageKey = 'wenovat:admin-external-talents:v1'
 const allowedExpertise = new Set(expertiseOptions.map(({ value }) => value))
@@ -31,7 +32,7 @@ function validTalent(entry) {
 }
 
 export function listStoredExternalTalents() {
-  if (import.meta.env?.PROD) return []
+  if (!isPortalDemoEnabled) return []
   let target
   try { target = globalThis.localStorage } catch { target = null }
   if (target !== activeStorage) {

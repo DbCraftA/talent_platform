@@ -1,5 +1,6 @@
 import { adminTalentExamples } from '../mocks/talents.js'
 import { getStoredExternalTalent } from './externalTalentStore.js'
+import { isPortalDemoEnabled } from '../lib/portalDemo.js'
 
 const storagePrefix = 'wenovat:qualification:v1:'
 const decisions = new Map()
@@ -31,7 +32,7 @@ function validHistory(history, talentId, initial) {
 function adminRecord(talentId) {
   const initial = initialStatus(talentId)
   if (!initial) return null
-  if (import.meta.env?.PROD) return { status: initial, history: [] }
+  if (!isPortalDemoEnabled) return { status: initial, history: [] }
   try {
     const raw = globalThis.localStorage?.getItem(`${adminStoragePrefix}${talentId}`)
     if (raw !== null && raw !== undefined) {
@@ -58,7 +59,7 @@ export function getMockAdminQualification(talentId) {
 }
 
 export function decideMockAdminQualification(talentId, status, reason, session) {
-  if (import.meta.env?.PROD || session?.role !== 'ADMIN') throw new Error('Décision réservée à l’administrateur de démonstration.')
+  if (!isPortalDemoEnabled || session?.role !== 'ADMIN') throw new Error('Décision réservée à l’administrateur de démonstration.')
   const record = adminRecord(talentId)
   if (!record) throw new Error('Talent introuvable.')
   if (!validStatuses.has(status)) throw new Error('Statut de qualification invalide.')
@@ -85,7 +86,7 @@ export function decideMockAdminQualification(talentId, status, reason, session) 
 }
 
 export function getMockQualification(talentId) {
-  if (import.meta.env?.PROD) return 'NOT_EVALUATED'
+  if (!isPortalDemoEnabled) return 'NOT_EVALUATED'
   try {
     const stored = globalThis.localStorage?.getItem(`${storagePrefix}${talentId}`)
     if (stored === 'QUALIFIED') return 'QUALIFIED'
@@ -97,7 +98,7 @@ export function getMockQualification(talentId) {
 }
 
 export function setMockQualification(talentId, status, session) {
-  if (import.meta.env?.PROD || session?.role !== 'ADMIN' || talentId !== 'demo-freelance' || !['QUALIFIED', 'NOT_EVALUATED'].includes(status)) {
+  if (!isPortalDemoEnabled || session?.role !== 'ADMIN' || talentId !== 'demo-freelance' || !['QUALIFIED', 'NOT_EVALUATED'].includes(status)) {
     throw new Error('Décision administrateur de démonstration indisponible.')
   }
   decisions.set(talentId, status)

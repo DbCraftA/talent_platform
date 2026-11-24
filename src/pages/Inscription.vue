@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { mockRegisterFreelance } from '../services/authService.js'
+import { isPortalDemoEnabled } from '../lib/portalDemo.js'
 
 const router = useRouter()
 const lastName = ref('')
@@ -62,7 +63,8 @@ async function submit() {
       <div class="mx-auto flex w-full max-w-md grow flex-col justify-center px-5 py-10 sm:px-8">
         <p class="mb-3 text-sm font-bold uppercase tracking-wider text-indigo-700">Espace membre Wenovat</p>
         <h1 class="font-cabinet-grotesk text-4xl font-bold tracking-tight sm:text-5xl">Rejoindre la communauté</h1>
-        <p class="mt-4 text-gray-600">Inscription ouverte aux architectes freelances. La qualification Wenovat est décidée uniquement par un administrateur, après l'inscription.</p>
+        <p class="mt-4 text-gray-600">Inscription de démonstration réservée au local et aux aperçus autorisés. La qualification Wenovat est simulée par un administrateur.</p>
+        <p v-if="isPortalDemoEnabled" class="mt-3 text-sm text-amber-900">Prototype public sans compte réel : utilisez uniquement des données fictives.</p>
 
         <form class="mt-9 space-y-5" novalidate @submit.prevent="submit">
           <div>

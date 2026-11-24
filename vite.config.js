@@ -2,9 +2,14 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import Sitemap from 'vite-plugin-sitemap';
 
+export function portalDemoPreviewEnabled(env) {
+  return env.CONTEXT === 'deploy-preview' && env.VITE_PORTAL_DEMO === 'true'
+}
+
 export default defineConfig({
   define: {
-    'process.env': process.env
+    'process.env': process.env,
+    'import.meta.env.VITE_PORTAL_DEMO_PREVIEW': portalDemoPreviewEnabled(process.env),
   },
   plugins: [
       vue(),

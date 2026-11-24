@@ -2,11 +2,11 @@
 import { defineAsyncComponent, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { mockAuthService } from '../services/authService.js'
+import { isPortalDemoEnabled } from '../lib/portalDemo.js'
 
-const isDev = import.meta.env.DEV
-const DemoAccountSelect = isDev ? defineAsyncComponent(() => import('../components/DemoAccountSelect.vue')) : null
+const DemoAccountSelect = isPortalDemoEnabled ? defineAsyncComponent(() => import('../components/DemoAccountSelect.vue')) : null
 const router = useRouter()
-const accountId = ref(isDev ? 'demo-freelance' : '')
+const accountId = ref(isPortalDemoEnabled ? 'demo-freelance' : '')
 const email = ref('')
 const password = ref('')
 const errors = ref({})
@@ -54,10 +54,11 @@ async function submit() {
       <div class="mx-auto flex w-full max-w-md grow flex-col justify-center px-5 py-10 sm:px-8">
         <p class="mb-3 text-sm font-bold uppercase tracking-wider text-indigo-700">Espace membre Wenovat</p>
         <h1 class="font-cabinet-grotesk text-4xl font-bold tracking-tight sm:text-5xl">Connexion</h1>
-        <p class="mt-4 text-gray-600">Retrouvez votre espace freelance. L'accès de démonstration est réservé au développement.</p>
+        <p class="mt-4 text-gray-600">Retrouvez votre espace freelance. L'accès de démonstration est disponible uniquement en local et sur les aperçus autorisés.</p>
+        <p v-if="isPortalDemoEnabled" class="mt-3 text-sm text-amber-900">Prototype public sans authentification réelle : utilisez uniquement des données fictives.</p>
 
         <form class="mt-9 space-y-5" novalidate @submit.prevent="submit">
-          <DemoAccountSelect v-if="isDev" v-model="accountId" @select="selectAccount" />
+          <DemoAccountSelect v-if="isPortalDemoEnabled" v-model="accountId" @select="selectAccount" />
 
           <div>
             <label for="email" class="mb-2 block text-sm font-medium">Adresse e-mail</label>

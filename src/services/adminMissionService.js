@@ -1,4 +1,5 @@
 import { adminMissionExamples, adminPendingMissionExamples, demoMissions } from '../mocks/missions.js'
+import { isPortalDemoEnabled } from '../lib/portalDemo.js'
 
 const storageKey = 'wenovat:admin-mission-status:v1'
 const currentStatuses = new Map()
@@ -62,7 +63,7 @@ export function getMockAdminMission(id) {
 }
 
 export function setMockAdminMissionRelations(missionIds, organization, session) {
-  if (import.meta.env?.PROD || session?.role !== 'ADMIN') throw new Error('Action réservée à l’administrateur de démonstration.')
+  if (!isPortalDemoEnabled || session?.role !== 'ADMIN') throw new Error('Action réservée à l’administrateur de démonstration.')
   if (!organization || typeof organization.id !== 'string' || !organization.id.startsWith('org-')
     || typeof organization.name !== 'string' || !organization.name.trim() || organization.name.length > 120
     || !Array.isArray(organization.types)) throw new Error('Organisation cible invalide.')
@@ -91,7 +92,7 @@ export function setMockAdminMissionRelations(missionIds, organization, session) 
 }
 
 export function renameMockAdminMissionOrganization(id, name, session) {
-  if (import.meta.env?.PROD || session?.role !== 'ADMIN') throw new Error('Action réservée à l’administrateur de démonstration.')
+  if (!isPortalDemoEnabled || session?.role !== 'ADMIN') throw new Error('Action réservée à l’administrateur de démonstration.')
   if (typeof id !== 'string' || !id.startsWith('org-') || typeof name !== 'string' || !name.trim() || name.length > 120) throw new Error('Organisation cible invalide.')
   const missionIds = listMockAdminMissions().filter((mission) => mission.organizationId === id).map((mission) => mission.id)
   if (!missionIds.length) return { persisted: true, changed: false }
@@ -115,7 +116,7 @@ export function listMockPublishedMissions() {
 }
 
 function transition(id, from, to, session) {
-  if (import.meta.env?.PROD || session?.role !== 'ADMIN') throw new Error('Action réservée à l’administrateur de démonstration.')
+  if (!isPortalDemoEnabled || session?.role !== 'ADMIN') throw new Error('Action réservée à l’administrateur de démonstration.')
   const mission = getMockAdminMission(id)
   if (!mission) throw new Error('Mission fictive introuvable.')
   if (mission.status !== from) throw new Error(`Action indisponible pour une mission au statut ${mission.status}.`)
