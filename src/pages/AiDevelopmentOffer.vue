@@ -3,7 +3,7 @@
     <Header />
     <main class="grow">
       <div class="bg-linear-to-b from-white via-indigo-50 to-white">
-        <OfferHero :title-lines="['Développement']" accent="assisté par l’IA" promise="De la spécification à la production, faites de l’IA un levier pour toute votre équipe." description="Wenovat vous aide à intégrer l’IA à chaque étape du cycle de développement, avec des méthodes partagées, des outils adaptés et des points de contrôle humains." :benefits="['Un cycle de livraison cohérent', 'Des équipes accompagnées', 'Une qualité maîtrisée']" :image="heroImage" :image-width="1447" :image-height="1087" image-alt="Cycle de développement assisté par IA, des spécifications au CI/CD, avec génération du code, tests et documentation." primary-label="Évaluer votre maturité" primary-to="/developpement-assiste-ia/simulateur" secondary-label="Échanger avec un expert" secondary-to="/nous-contacter" @primary-click="trackOffer('hero', 'simulator')" @secondary-click="trackOffer('hero', 'contact')" />
+        <OfferHero :title-lines="['Développement']" accent="assisté par l’IA" promise="De la spécification à la production, faites de l’IA un levier pour toute votre équipe." description="Wenovat vous aide à intégrer l’IA à chaque étape du cycle de développement, avec des méthodes partagées, des outils adaptés et des points de contrôle humains." :benefits="['Un cycle de livraison cohérent', 'Des équipes accompagnées', 'Une qualité maîtrisée']" :image="heroImage" :image-width="1447" :image-height="1087" image-alt="Cycle de développement assisté par IA, des spécifications au CI/CD, avec génération du code, tests et documentation." primary-label="Évaluer votre maturité" primary-to="/developpement-assiste-ia/simulateur" primary-badge="Bientôt disponible" secondary-label="Échanger avec un expert" secondary-to="/nous-contacter" @primary-click="trackOffer('hero', 'simulator')" @secondary-click="trackOffer('hero', 'contact')" />
 
         <section class="pb-10 pt-12 md:pb-14 md:pt-14" aria-labelledby="dev-constat-title">
           <div class="mx-auto max-w-6xl px-4 sm:px-6">
@@ -52,7 +52,7 @@
           </div>
         </section>
 
-        <OfferAssessment eyebrow="Explorer les possibles" title="Évaluez la maturité de vos pratiques de développement assisté par IA" :paragraphs="['Notre simulateur vous aide à situer vos pratiques actuelles, identifier les points de vigilance et ouvrir des pistes d’adoption adaptées à votre contexte.', 'Une première lecture pour préparer un diagnostic plus approfondi avec vos équipes.']" cta-label="Évaluer votre maturité" cta-to="/developpement-assiste-ia/simulateur" steps-eyebrow="Pour aller plus loin" steps-title="Un cadrage en 5 étapes" :steps="assessmentSteps" compact @cta-click="trackOffer('assessment', 'simulator')" />
+        <OfferAssessment eyebrow="Explorer les possibles" title="Évaluez la maturité de vos pratiques de développement assisté par IA" :paragraphs="['Notre simulateur vous aide à situer vos pratiques actuelles, identifier les points de vigilance et ouvrir des pistes d’adoption adaptées à votre contexte.', 'Une première lecture pour préparer un diagnostic plus approfondi avec vos équipes.']" cta-label="Évaluer votre maturité" cta-to="/developpement-assiste-ia/simulateur" cta-badge="Bientôt disponible" steps-eyebrow="Pour aller plus loin" steps-title="Un cadrage en 5 étapes" :steps="assessmentSteps" compact @cta-click="trackOffer('assessment', 'simulator')" />
       </div>
 
       <OfferConsultingBand eyebrow="Aller plus loin avec Wenovat" title="Transformer un diagnostic en trajectoire d’adoption" description="À partir de votre contexte, nous construisons avec vos équipes un cadre concret pour intégrer l’IA aux méthodes, outils et exigences de votre développement logiciel." cta-label="Échanger sur mon projet" cta-to="/nous-contacter" :items="consultingItems" :icons="icons" variant="wide-last" @cta-click="trackOffer('consulting', 'contact')" />
@@ -67,7 +67,7 @@
           </div>
         </section>
 
-        <OfferFinalCta :icon="icons.code" title="Prêt à donner un cadre à votre développement assisté par IA ?" description="Évaluez votre maturité, identifiez les pratiques à renforcer et définissez une trajectoire adaptée à vos équipes." :benefits="['Diagnostic initial', 'Priorités partagées', 'Trajectoire concrète']" primary-label="Évaluer votre maturité" primary-to="/developpement-assiste-ia/simulateur" secondary-label="Échanger avec un expert" secondary-to="/nous-contacter" @primary-click="trackOffer('final', 'simulator')" @secondary-click="trackOffer('final', 'contact')" />
+        <OfferFinalCta :icon="icons.code" title="Prêt à donner un cadre à votre développement assisté par IA ?" description="Évaluez votre maturité, identifiez les pratiques à renforcer et définissez une trajectoire adaptée à vos équipes." :benefits="['Diagnostic initial', 'Priorités partagées', 'Trajectoire concrète']" primary-label="Évaluer votre maturité" primary-to="/developpement-assiste-ia/simulateur" primary-badge="Bientôt disponible" secondary-label="Échanger avec un expert" secondary-to="/nous-contacter" @primary-click="trackOffer('final', 'simulator')" @secondary-click="trackOffer('final', 'contact')" />
       </div>
     </main>
     <Footer />

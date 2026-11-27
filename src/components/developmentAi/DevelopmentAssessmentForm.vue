@@ -93,7 +93,7 @@
       </div>
     </section>
 
-    <button class="btn-sm w-full justify-center bg-gray-900 text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-70" type="submit" :disabled="loading">{{ loading ? 'Analyse en cours…' : 'Analyser mon projet' }}</button>
+    <button class="btn-sm w-full justify-center bg-gray-900 text-white enabled:hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50" type="submit" :disabled="loading || unavailable">{{ loading ? 'Analyse en cours…' : 'Analyser mon projet' }}</button>
     <p class="-mt-6 text-center text-xs text-gray-500">Les réponses marquées d'un * sont nécessaires ; « Je ne sais pas » est une réponse possible.</p>
   </form>
 </template>
@@ -105,7 +105,7 @@ import { buildDevelopmentPayload, createDevelopmentFormState, validateDevelopmen
 import { isDevelopmentDemoEnabled } from '../../lib/developmentAi/demoMode.js'
 import FieldSelect from '../simulator/FieldSelect.vue'
 
-const props = defineProps({ loading: { type: Boolean, default: false } })
+const props = defineProps({ loading: { type: Boolean, default: false }, unavailable: { type: Boolean, default: false } })
 const emit = defineEmits(['submit', 'changed', 'started'])
 
 const form = reactive(createDevelopmentFormState())
@@ -176,7 +176,7 @@ function formChanged(event) {
 }
 
 async function submitForm() {
-  if (props.loading) return
+  if (props.loading || props.unavailable) return
   attempted.value = true
   errors.value = validateDevelopmentForm(form)
   if (Object.keys(errors.value).length) {

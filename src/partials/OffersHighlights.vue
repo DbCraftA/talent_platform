@@ -41,7 +41,7 @@ const services = [
             <p class="mt-3 text-sm leading-relaxed text-slate-900">{{ offer.description }}</p>
             <div class="mt-auto flex flex-wrap gap-2 pt-5">
               <router-link class="inline-flex min-h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-indigo-600 px-3 py-2 text-sm font-bold text-white transition-colors hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" :to="offer.link">Découvrir l’offre <span aria-hidden="true">→</span></router-link>
-              <router-link class="inline-flex min-h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-indigo-600 bg-white px-3 py-2 text-sm font-bold text-indigo-700 transition-colors hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" :to="offer.simulatorLink">Tester le simulateur <span aria-hidden="true">→</span></router-link>
+              <router-link class="inline-flex min-h-10 flex-1 flex-wrap items-center justify-center gap-2 rounded-xl border border-indigo-600 bg-white px-3 py-2 text-center text-sm font-bold text-indigo-700 transition-colors hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" :to="offer.simulatorLink">Tester le simulateur <span v-if="offer.icon === 'code'" class="rounded-full bg-indigo-100 px-2 py-0.5 text-xs leading-tight text-indigo-800">Bientôt disponible</span> <span aria-hidden="true">→</span></router-link>
             </div>
           </div>
         </article>

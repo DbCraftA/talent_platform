@@ -17,7 +17,7 @@
             <li v-for="benefit in benefits" :key="benefit" class="flex items-center gap-1.5"><svg class="h-4 w-4 shrink-0 text-[#5638f5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m13 2-3 9h6l-5 11 1-9H6l7-11Z" stroke-linecap="round" stroke-linejoin="round" /></svg>{{ benefit }}</li>
           </ul>
           <div class="mt-7 flex flex-col gap-3 sm:flex-row">
-            <router-link class="btn inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700" :to="primaryTo" @click="$emit('primary-click')">{{ primaryLabel }} <span aria-hidden="true">→</span></router-link>
+            <router-link class="btn inline-flex flex-wrap items-center justify-center gap-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700" :to="primaryTo" @click="$emit('primary-click')">{{ primaryLabel }} <span v-if="primaryBadge" class="rounded-full border border-white/50 bg-white/15 px-2 py-0.5 text-xs font-bold leading-tight">{{ primaryBadge }}</span> <span aria-hidden="true">→</span></router-link>
             <router-link class="btn inline-flex items-center justify-center rounded-xl border border-indigo-600 bg-white/80 text-indigo-700 hover:bg-indigo-50" :to="secondaryTo" @click="$emit('secondary-click')">{{ secondaryLabel }}</router-link>
           </div>
         </div>
@@ -33,7 +33,7 @@
 defineProps({
   titleLines: Array, accent: String, promise: String, description: String,
   benefits: Array, image: String, imageAlt: String, imageWidth: Number, imageHeight: Number,
-  primaryLabel: String, primaryTo: String, secondaryLabel: String, secondaryTo: String,
+  primaryLabel: String, primaryTo: String, primaryBadge: String, secondaryLabel: String, secondaryTo: String,
 })
 defineEmits(['primary-click', 'secondary-click'])
 </script>

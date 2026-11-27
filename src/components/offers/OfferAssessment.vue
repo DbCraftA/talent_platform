@@ -5,7 +5,7 @@
         <p class="mb-4 text-xs font-bold uppercase tracking-wider text-[#5638f5]">{{ eyebrow }}</p>
         <h2 id="explore-title" class="font-cabinet-grotesk text-3xl font-bold leading-tight md:text-4xl">{{ title }}</h2>
         <p v-for="paragraph in paragraphs" :key="paragraph" class="mt-5 text-sm leading-relaxed text-[#68708e]">{{ paragraph }}</p>
-        <router-link class="btn mt-8 min-h-11 gap-4 bg-[#5638f5] text-sm text-white hover:bg-[#4027d5]" :to="ctaTo" @click="$emit('cta-click')">{{ ctaLabel }} <span aria-hidden="true">→</span></router-link>
+        <router-link class="btn mt-8 min-h-11 flex-wrap gap-2 bg-[#5638f5] text-sm text-white hover:bg-[#4027d5]" :to="ctaTo" @click="$emit('cta-click')">{{ ctaLabel }} <span v-if="ctaBadge" class="rounded-full border border-white/50 bg-white/15 px-2 py-0.5 text-xs font-bold leading-tight">{{ ctaBadge }}</span> <span aria-hidden="true">→</span></router-link>
       </div>
       <div>
         <div data-aos="fade-up"><p class="mb-4 text-xs font-bold uppercase tracking-wider text-[#5638f5]">{{ stepsEyebrow }}</p>
@@ -24,7 +24,7 @@
 
 <script setup>
 defineProps({
-  eyebrow: String, title: String, paragraphs: Array, ctaLabel: String, ctaTo: String,
+  eyebrow: String, title: String, paragraphs: Array, ctaLabel: String, ctaTo: String, ctaBadge: String,
   stepsEyebrow: String, stepsTitle: String, steps: Array, compact: Boolean,
 })
 defineEmits(['cta-click'])

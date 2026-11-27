@@ -13,8 +13,12 @@
           <div class="px-4 py-8">
             <div class="mx-auto max-w-md">
               <h1 class="mb-3 text-3xl font-bold text-gray-800">Développement assisté par IA</h1>
-              <p class="mb-8 text-gray-500">Décrivez votre projet, votre équipe et vos contraintes pour obtenir un premier cadre de réflexion. Vos réponses ne sont envoyées qu'au lancement de l'analyse.</p>
-              <DevelopmentAssessmentForm :loading="isLoading" @submit="analyze" @changed="invalidateResult" @started="trackStart" />
+              <div class="mb-5 rounded-2xl border border-indigo-200 bg-indigo-50 p-4 text-indigo-950" role="status">
+                <p class="font-bold">Bientôt disponible</p>
+                <p class="mt-1 text-sm leading-relaxed">Cet outil est en cours de finalisation. Vous pouvez parcourir le questionnaire, mais l'analyse ne peut pas encore être lancée et aucune réponse n'est envoyée.</p>
+              </div>
+              <p class="mb-8 text-gray-500">Décrivez votre projet, votre équipe et vos contraintes pour découvrir les questions du simulateur.</p>
+              <DevelopmentAssessmentForm :loading="isLoading" :unavailable="assessmentUnavailable" @submit="analyze" @changed="invalidateResult" @started="trackStart" />
             </div>
           </div>
         </div>
@@ -103,6 +107,7 @@ const slides = [
   { key: 'scenarios', title: 'Scénarios d’adoption', description: 'Explorez les actions et les livrables proposés, puis comparez les scénarios transmis.' },
 ]
 const roleOptions = ['Architecte', 'Développeur', 'Tech Lead', 'Product owner', 'Responsable technique', 'DSI', 'Consultant', 'Autre']
+const assessmentUnavailable = true
 const demoEnabled = isDevelopmentDemoEnabled(import.meta.env)
 const currentSlide = computed(() => slides[activeSlide.value])
 const result = shallowRef(null)
@@ -141,7 +146,7 @@ function trackScreen(index) {
 }
 
 async function analyze(payload) {
-  if (isLoading.value) return
+  if (isLoading.value || assessmentUnavailable) return
   trackStart()
   invalidateResult()
   const id = requestId
