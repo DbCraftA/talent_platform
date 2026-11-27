@@ -164,7 +164,7 @@
           <img src="../images/auth-illustration.svg" class="max-w-none" width="1440" height="900" alt="Page Illustration" />
         </div>
         <div class="min-h-[680px] lg:min-h-full flex flex-col justify-center px-4 py-8 sm:px-6">
-          <div class="w-full max-w-xl mx-auto">
+          <div class="w-full max-w-xl 2xl:max-w-3xl min-[2200px]:max-w-5xl mx-auto">
             <div v-if="!result" class="space-y-3 group">
               <div v-if="isLoading" class="p-5 bg-white border border-indigo-100 rounded-2xl shadow-sm">
                 <div class="flex items-center gap-3">
