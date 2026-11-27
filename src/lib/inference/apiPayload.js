@@ -67,7 +67,7 @@ const useCaseOptionsFor = (form) => {
   if (form.useCase === 'rag') return compactObject({ rag_monthly_indexed_tokens: toPositiveNumber(form.ragMonthlyIndexedTokens, form.ragMonthlyIndexedTokens === '0' ? 0 : undefined) })
   if (form.useCase === 'agent') return compactObject({ agent_model_calls_per_task: toPositiveNumber(form.agentModelCallsPerTask) })
   if (form.useCase === 'batch') return compactObject({ batch_processing_window_hours: toPositiveNumber(form.batchProcessingWindowHours) })
-  if (form.useCase === 'code_assistant') return { code_repo_aware: Boolean(form.codeRepoAware) }
+  if (form.useCase === 'code_assistant' && form.codeRepoAware !== undefined) return { code_repo_aware: Boolean(form.codeRepoAware) }
   return {}
 }
 

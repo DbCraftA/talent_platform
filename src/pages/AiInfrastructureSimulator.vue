@@ -13,9 +13,27 @@
           <div class="px-4 py-8">
             <div class="max-w-md mx-auto">
               <h1 class="text-3xl text-gray-800 font-bold mb-3">Analyse de scénario infrastructure IA</h1>
-              <p class="text-gray-500 mb-8">Décrivez votre contexte et vos contraintes. Les paramètres avancés sont optionnels : une estimation suffit pour obtenir un premier cadre de décision.</p>
+              <p class="text-gray-500 mb-8">Choisissez votre profil pour obtenir une première analyse adaptée à vos besoins.</p>
+
+              <fieldset class="mb-8">
+                <legend class="mb-5 text-lg font-bold text-gray-800">Quel est votre profil ?</legend>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+                  <label v-for="option in profileOptions" :key="option.value" class="relative block cursor-pointer">
+                    <input class="peer sr-only" type="radio" name="simulator-profile" :value="option.value" :checked="profile === option.value" :disabled="isLoading || shareStatus === 'submitting'" @change="changeProfile(option.value)" />
+                    <span class="block h-full rounded-lg border border-gray-200 bg-white px-4 py-6 text-center shadow-xs transition hover:border-gray-300 peer-disabled:cursor-not-allowed peer-disabled:opacity-60">
+                      <svg v-if="option.value === 'architect'" class="mx-auto mb-4 mt-2 h-6 w-6 fill-current text-violet-500" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0ZM2 12C2 6.477 6.477 2 12 2s10 4.477 10 10a9.955 9.955 0 0 1-2.003 6.005 2 2 0 0 0-1.382-1.115l-3.293-.732-.295-1.178A4.992 4.992 0 0 0 17 11v-1a5 5 0 0 0-10 0v1c0 1.626.776 3.07 1.977 3.983l-.294 1.175-3.293.732a1.999 1.999 0 0 0-1.384 1.119A9.956 9.956 0 0 1 2 12Zm3.61 7.693A9.96 9.96 0 0 0 12 22c2.431 0 4.66-.868 6.393-2.31l-.212-.847-4.5-1-.496-1.984a5.016 5.016 0 0 1-2.365 0l-.496 1.983-4.5 1-.213.85ZM12 7a3 3 0 0 0-3 3v1a3 3 0 1 0 6 0v-1a3 3 0 0 0-3-3Z" /></svg>
+                      <svg v-else class="mx-auto mb-4 mt-2 h-6 w-6 fill-current text-violet-500" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 22V11a3 3 0 0 1 3-3h5a3 3 0 0 1 3 3v13H0V14a3 3 0 0 1 3-3h5a3 3 0 0 1 3 3v8h2Zm6-15h-2V3a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7H5V3a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4ZM9 22v-8a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v8h7Zm13 0V11a1 1 0 0 0-1-1h-5a1 1 0 0 0-1 1v11h7Zm-5-8v-2h3v2h-3Zm0 3v-2h3v2h-3Zm0 3v-2h3v2h-3ZM4 20v-2h3v2H4Zm0-3v-2h3v2H4Zm0 3v-2h3v2H4Z" /></svg>
+                      <span class="mb-1 block font-semibold text-gray-800">{{ option.label }}</span>
+                      <span class="block text-sm text-gray-600">{{ option.description }}</span>
+                    </span>
+                    <span class="pointer-events-none absolute inset-0 rounded-lg border-2 border-transparent peer-checked:border-violet-400 peer-focus-visible:ring-2 peer-focus-visible:ring-violet-500 peer-focus-visible:ring-offset-2" aria-hidden="true"></span>
+                  </label>
+                </div>
+              </fieldset>
 
               <form class="mb-12 space-y-8" @submit.prevent="analyzeWorkload" @input="trackCalculatorStart" @change="trackCalculatorStart">
+                <transition name="profile-form" mode="out-in">
+                <div v-if="profile === 'architect'" class="space-y-8">
                 <section>
                   <div class="text-lg font-bold text-gray-800 mb-5"><span class="text-indigo-500">1.</span> Votre contexte</div>
                   <div class="space-y-4">
@@ -89,7 +107,50 @@
                   </div>
                 </section>
 
-                <button class="btn-sm w-full justify-center text-white bg-gray-900 hover:bg-gray-800 cursor-pointer disabled:cursor-not-allowed disabled:opacity-70" type="submit" :disabled="isLoading">{{ isLoading ? 'Analyse en cours' : 'Analyser mon scénario' }}</button>
+                </div>
+
+                <div v-else class="space-y-8">
+                  <section>
+                    <div class="text-lg font-bold text-gray-800 mb-5"><span class="text-indigo-500">1.</span> Votre projet</div>
+                    <div class="space-y-4">
+                      <FieldSelect id="managerUseCase" label="Quel service IA souhaitez-vous proposer ?" v-model="managerForm.useCase" :options="managerUseCaseOptions" required />
+                      <FieldSelect id="managerModel" label="Quelle taille de modèle envisagez-vous ?" v-model="managerForm.modelProfileId" :options="managerModelOptions" required help="Un petit modèle est plus léger ; un grand modèle peut nécessiter davantage de capacité." />
+                    </div>
+                  </section>
+
+                  <section>
+                    <div class="text-lg font-bold text-gray-800 mb-5"><span class="text-indigo-500">2.</span> Votre volume d’utilisation</div>
+                    <div class="space-y-4">
+                      <div>
+                        <label class="block text-sm font-medium mb-1" for="activeUsersPerDay">Combien de personnes utiliseront ce service chaque jour ? <span class="text-red-500">*</span></label>
+                        <input id="activeUsersPerDay" v-model="managerForm.activeUsersPerDay" class="form-input w-full" type="number" min="1" step="1" required :aria-invalid="Boolean(managerVolumeError)" :aria-describedby="managerVolumeError ? 'manager-volume-error' : undefined" @input="managerVolumeError = ''" />
+                        <p v-if="managerVolumeError" id="manager-volume-error" class="mt-1 text-sm text-red-700" role="alert">{{ managerVolumeError }}</p>
+                      </div>
+                      <FieldSelect id="usageFrequency" label="À quelle fréquence chacune de ces personnes utilisera-t-elle le service ?" v-model="managerForm.usageFrequency" :options="managerFrequencyOptions" required />
+                      <FieldSelect id="managerPeak" label="L’activité est-elle régulière ou concentrée sur certaines heures ?" v-model="managerForm.peakFactor" :options="managerPeakOptions" required />
+                      <p v-if="managerRequestCount !== null" class="rounded-xl bg-indigo-50 px-4 py-3 text-sm text-indigo-900" aria-live="polite">{{ formatNumber(Number(managerForm.activeUsersPerDay)) }} utilisateurs actifs × {{ managerInteractions }} interactions/jour = <strong>{{ formatNumber(managerRequestCount) }} requêtes/jour</strong>.</p>
+                    </div>
+                  </section>
+
+                  <section>
+                    <div class="text-lg font-bold text-gray-800 mb-5"><span class="text-indigo-500">3.</span> Vos priorités</div>
+                    <div class="space-y-4">
+                      <FieldSelect id="managerSensitivity" label="Quelles données seront utilisées ?" v-model="managerForm.dataSensitivity" :options="sensitivityOptions" required help="Ce choix oriente l’hébergement, sans remplacer une qualification juridique." />
+                      <FieldSelect id="managerPriority" label="Qu’est-ce qui compte le plus pour vous ?" v-model="managerForm.priority" :options="priorityOptions" required />
+                      <FieldSelect id="managerGeography" label="Où souhaitez-vous héberger le service ?" v-model="managerForm.geography" :options="geographyOptions" required />
+                    </div>
+                  </section>
+
+                  <details class="rounded-2xl border border-indigo-100 bg-indigo-50/40 p-5 text-sm text-gray-600">
+                    <summary class="cursor-pointer font-bold text-gray-900">Hypothèses de calcul</summary>
+                    <p class="mt-3">{{ managerInteractions }} interactions par utilisateur actif et par jour, soit {{ managerRequestCount === null ? 'un volume à préciser' : `${formatNumber(managerRequestCount)} requêtes par jour` }}. {{ managerForm.peakFactor === 'business_peak_3x' ? 'Des pics de fréquentation sont pris en compte.' : 'Une fréquentation stable en journée est supposée.' }}</p>
+                    <p class="mt-2">Pour cet usage, hypothèse moyenne de {{ managerTokenAssumptions.inputTokens }} tokens envoyés et {{ managerTokenAssumptions.outputTokens }} tokens générés par interaction. Précision et disponibilité standard, sans objectif de latence ou de génération imposé ; les paramètres supplémentaires propres à chaque usage sont estimés par le moteur.</p>
+                    <p class="mt-2">Ces valeurs sont indicatives et doivent être validées sur votre utilisation réelle ; elles ne garantissent ni coût ni performance.</p>
+                  </details>
+                </div>
+                </transition>
+
+                <button class="btn-sm w-full justify-center text-white bg-gray-900 hover:bg-gray-800 cursor-pointer disabled:cursor-not-allowed disabled:opacity-70" type="submit" :disabled="isLoading || shareStatus === 'submitting'">{{ isLoading ? 'Analyse en cours' : 'Analyser mon scénario' }}</button>
                 <p class="-mt-6 text-center text-xs text-gray-500">Architecture, dimensionnement et recommandations en quelques secondes.</p>
               </form>
             </div>
@@ -139,8 +200,8 @@
               <transition name="fade" mode="out-in">
                 <article :key="currentSlide.key" class="flex min-h-0 flex-1 flex-col overflow-hidden">
                   <p class="shrink-0 text-sm font-bold text-indigo-500">{{ currentSlide.eyebrow }}</p>
-                  <h2 class="mt-2 shrink-0 font-cabinet-grotesk text-2xl font-bold text-gray-900">{{ currentSlide.title }}</h2>
-                  <p class="mt-3 shrink-0 text-sm text-gray-500">{{ currentSlide.description }}</p>
+                   <h2 class="mt-2 shrink-0 font-cabinet-grotesk text-2xl font-bold text-gray-900">{{ resultProfile === 'manager' && currentSlide.key === 'technical' ? 'Capacité nécessaire' : resultProfile === 'manager' && currentSlide.key === 'economics' ? 'Scénarios et coûts Cloud' : currentSlide.title }}</h2>
+                   <p class="mt-3 shrink-0 text-sm text-gray-500">{{ resultProfile === 'manager' && currentSlide.key === 'technical' ? 'Mémoire nécessaire au modèle et configuration de référence pour accueillir votre usage.' : resultProfile === 'manager' && currentSlide.key === 'economics' ? 'Comparez les options Cloud chiffrées pour éclairer votre décision.' : currentSlide.description }}</p>
 
                   <div class="mt-6 min-h-0 flex-1 overflow-y-auto pr-2 pb-4">
                     <div v-if="currentSlide.key === 'summary'" class="space-y-5">
@@ -198,6 +259,41 @@
                         <button class="btn-sm mt-4 text-white bg-gray-900 hover:bg-gray-800" :disabled="isLoading" @click="analyzeWorkload">{{ isLoading ? 'Nouvel essai' : 'Réessayer' }}</button>
                       </div>
                       <template v-else>
+                        <template v-if="resultProfile === 'manager'">
+                          <section class="rounded-2xl bg-violet-50 p-5">
+                            <h3 class="font-semibold text-gray-900">Mémoire nécessaire sur les GPU</h3>
+                            <p class="mt-2 font-cabinet-grotesk text-3xl font-bold text-violet-700">{{ estimatedVramLabel || 'À préciser' }}</p>
+                            <p class="mt-3 text-sm text-gray-700">Cette mémoire vidéo (VRAM) sert à faire fonctionner le modèle avec la charge estimée. Selon la configuration retenue, plusieurs GPU, voire plusieurs instances, peuvent être nécessaires ; la mémoire seule ne suffit pas à choisir le matériel.</p>
+                            <p v-if="memoryResult?.confidence" class="mt-2 text-xs text-gray-600">Confiance de l’estimation mémoire : {{ memoryConfidenceLabel || 'à confirmer' }}.</p>
+                          </section>
+                          <section class="rounded-2xl bg-emerald-50 p-5">
+                            <h3 class="font-semibold text-gray-900">Configuration de référence</h3>
+                            <template v-if="capacityCandidate">
+                              <p class="mt-2 text-xl font-bold text-gray-900">{{ capacityCandidate.gpu_count != null ? `${capacityCandidate.gpu_count} × ` : '' }}{{ capacityCandidate.accelerator || capacityCandidate.label || 'GPU à préciser' }}</p>
+                              <p v-if="capacityCandidate.deployment_topology" class="mt-1 text-sm text-gray-700">{{ topologyLabel(capacityCandidate.deployment_topology) }}</p>
+                              <p v-if="capacityCandidate.required_vram_gb != null" class="mt-2 text-sm text-gray-700">Mémoire nécessaire : {{ formatGpuGB(capacityCandidate.required_vram_gb) }}</p>
+                              <p v-if="capacityCandidate.available_vram_gb != null" class="text-sm text-gray-700">Mémoire disponible dans cette configuration : {{ formatGpuGB(capacityCandidate.available_vram_gb) }}</p>
+                              <p v-if="capacityCandidate.memory_fit === false || capacityCandidate.throughput_fit === false" class="mt-3 text-sm text-amber-900">Compatibilité mémoire ou débit à confirmer par un benchmark.</p>
+                              <p v-if="isMultiNodeCandidate(capacityCandidate)" class="mt-3 text-sm text-amber-900">Plusieurs machines impliquent des échanges réseau et une exploitation plus complexe ; leur impact reste à valider.</p>
+                            </template>
+                            <p v-else class="mt-2 text-sm text-gray-700">Aucune configuration de référence disponible ; un dimensionnement complémentaire est nécessaire.</p>
+                          </section>
+                          <p class="text-xs text-gray-600">Il s’agit d’une estimation. Le matériel et les performances doivent être confirmés sur un usage réel.</p>
+                        </template>
+                        <details v-if="resultProfile === 'manager'" class="rounded-2xl border border-gray-200 bg-white p-5">
+                          <summary class="cursor-pointer font-semibold text-gray-900">Voir le détail du dimensionnement technique</summary>
+                          <div class="mt-5 space-y-3 text-sm text-gray-700">
+                            <div v-if="performanceResult" class="rounded-xl bg-gray-50 p-4">
+                              <p v-if="performanceResult.peak_rps != null">Requêtes à la pointe : {{ formatRate(performanceResult.peak_rps, 'req/s') }}</p>
+                              <p v-if="performanceResult.peak_concurrency != null">Requêtes simultanées estimées : {{ formatNumber(performanceResult.peak_concurrency) }}</p>
+                              <p v-if="performanceResult.peak_output_tokens_per_second != null">Débit de génération requis : {{ formatTokensPerSecond(performanceResult.peak_output_tokens_per_second) }}</p>
+                            </div>
+                            <div v-if="memoryRows.length" class="space-y-2"><MetricLine v-for="row in memoryRows" :key="row.label" :item="row" /></div>
+                            <div v-if="referenceGpuRows.length" class="grid gap-2 min-[420px]:grid-cols-2"><GpuMiniCard v-for="row in referenceGpuRows" :key="row.label" :item="row" /></div>
+                            <p v-if="memoryResult?.quantization_note" class="text-xs text-gray-500">{{ memoryResult.quantization_note }}</p>
+                          </div>
+                        </details>
+                        <div v-if="resultProfile === 'architect'" class="contents">
                         <section class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-100">
                           <header class="border-b border-gray-100 px-5 py-4">
                             <h3 class="font-semibold text-gray-800">{{ peakBlockTitle }}</h3>
@@ -319,10 +415,60 @@
                             <p v-if="patternContext.message" class="mt-4 rounded-2xl bg-indigo-50 p-4 text-sm text-gray-700">{{ patternContext.message }}</p>
                           </div>
                         </section>
+                        </div>
                       </template>
                     </div>
 
                     <div v-else-if="currentSlide.key === 'economics'" class="space-y-5">
+                      <template v-if="resultProfile === 'manager'">
+                        <section class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-100">
+                          <header class="border-b border-gray-100 px-5 py-4"><h3 class="font-semibold text-gray-900">Scénario conseillé</h3></header>
+                          <div v-if="selectedScenarioAvailable && !cloudComparisonState" class="space-y-3 p-5">
+                            <div class="rounded-2xl bg-sky-50 p-5">
+                              <div class="font-bold text-gray-900">{{ providerLabel(selectedScenarioCandidate.provider) }} · {{ selectedScenarioCandidate.region || 'Région à préciser' }}</div>
+                              <p class="mt-1 text-sm text-gray-700">{{ selectedScenarioGpuLine }}<span v-if="selectedScenarioCandidate.instance_type"> · {{ selectedScenarioCandidate.instance_type }}</span></p>
+                              <p v-if="selectedScenarioEconomics?.monthly_cost != null && selectedScenarioEconomics?.currency && Number.isFinite(Number(selectedScenarioEconomics.monthly_cost))" class="mt-4 font-cabinet-grotesk text-3xl font-bold text-gray-900">{{ formatCurrencyAmount(selectedScenarioEconomics.monthly_cost, selectedScenarioEconomics.currency) }} / mois</p>
+                              <p v-else class="mt-4 text-sm font-semibold text-gray-700">Coût mensuel non disponible pour ce scénario.</p>
+                              <p class="mt-2 text-xs text-gray-600">Coût Cloud GPU indicatif du modèle principal<span v-if="selectedScenarioEconomics?.basis"> · Base : {{ selectedScenarioEconomics.basis }}</span>.</p>
+                            </div>
+                            <p v-if="selectedStrategyLabel" class="text-sm text-gray-700">Priorité retenue : {{ selectedStrategyLabel }}</p>
+                            <ul v-if="selectedScenarioReasons.length" class="space-y-2 text-sm text-gray-700"><li v-for="reason in selectedScenarioReasons" :key="reason">{{ reason }}</li></ul>
+                            <p v-if="selectedScenarioCostTradeoff" class="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Écart communiqué par le moteur face à l’option la moins chère : {{ selectedScenarioCostTradeoff }}</p>
+                            <p v-if="selectedScenarioTradeoffText" class="text-xs text-gray-600">{{ selectedScenarioTradeoffText }}</p>
+                            <p v-if="selectedScenarioConfidence" class="text-xs text-gray-600">{{ selectedScenarioConfidence }} · À confirmer par un benchmark et un devis.</p>
+                          </div>
+                          <div v-else class="p-5 text-sm text-gray-600">{{ cloudComparisonState ? 'La comparaison Cloud est indisponible ou ne contient aucune configuration compatible. Le scénario chiffré doit être confirmé.' : 'Aucun scénario conseillé disponible pour ce contexte. Examinez les configurations chiffrées et les points à valider.' }}</div>
+                        </section>
+
+                        <section class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-100">
+                          <header class="border-b border-gray-100 px-5 py-4">
+                            <h3 class="font-semibold text-gray-900">Configurations Cloud chiffrées</h3>
+                            <p class="mt-1 text-xs text-gray-500">Prix à la demande indicatifs pour 730 heures par mois, regroupés par devise puis triés par coût. Les devises différentes ne sont pas directement comparables.</p>
+                          </header>
+                          <div class="p-5">
+                            <div v-if="cloudComparisonState" class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm">
+                              <div class="font-bold text-amber-900">{{ cloudComparisonState.title }}</div><p class="mt-2 text-amber-800">{{ cloudComparisonState.message }}</p>
+                              <button v-if="cloudComparisonState.retry" class="btn-sm mt-4 bg-gray-900 text-white" :disabled="isLoading" @click="analyzeWorkload">Réessayer</button>
+                            </div>
+                            <div v-else-if="managerCloudAlternatives.length" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                              <div v-for="candidate in managerCloudAlternatives" :key="`${candidate.provider}-${candidate.region}-${candidate.instance_type}`" class="rounded-2xl border border-gray-100 p-4 text-sm">
+                                <div class="font-bold text-gray-900">{{ providerLabel(candidate.provider) }} · {{ candidate.region || 'Région à préciser' }}</div>
+                                <p class="mt-1 text-gray-600">{{ candidate.total_gpu_count != null ? `${candidate.total_gpu_count} GPU` : 'GPU à préciser' }}<span v-if="candidate.accelerator_name"> · {{ candidate.accelerator_name }}</span></p>
+                                <p v-if="candidate.instance_type" class="mt-1 text-xs text-gray-500">Instance : {{ candidate.instance_type }}</p>
+                                <p class="mt-3 font-cabinet-grotesk text-2xl font-bold text-gray-900">{{ formatCurrencyAmount(candidate.estimated_monthly_730h, candidate.currency) }} / mois</p>
+                                <p v-if="sameCloudCandidate(candidate, selectedScenarioCandidate)" class="mt-2 text-xs font-bold text-indigo-600">Scénario conseillé</p>
+                                <p v-else-if="managerCostDifferenceLabel(candidate)" class="mt-2 text-xs text-gray-700">{{ managerCostDifferenceLabel(candidate) }}</p>
+                              </div>
+                            </div>
+                            <p v-else class="text-sm text-gray-600">Aucun prix Cloud éligible disponible pour comparer les scénarios.</p>
+                          </div>
+                        </section>
+                        <section v-if="distributedCloudCandidates.length" class="rounded-2xl bg-amber-50 p-5 text-sm text-amber-900">
+                          <h3 class="font-semibold">Configurations distribuées non retenues</h3>
+                          <p class="mt-2">D’autres configurations sur plusieurs machines sont conditionnelles : réseau, latence et coût doivent encore être validés. Elles ne figurent pas dans la comparaison chiffrée.</p>
+                        </section>
+                      </template>
+                      <template v-else>
                       <section class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-100">
                         <header class="border-b border-gray-100 px-5 py-4">
                           <h3 class="font-semibold text-gray-800">Configurations Cloud compatibles</h3>
@@ -356,13 +502,14 @@
                           <div v-if="!selectedScenarioAvailable" class="rounded-2xl bg-gray-50 p-4 text-sm text-gray-600">La sélection automatique n’est pas disponible pour ce scénario.</div>
                         </div>
                       </section>
+                      </template>
 
                       <section class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-100">
                         <header class="border-b border-gray-100 px-5 py-4"><h3 class="font-semibold text-gray-800">Périmètre de l’estimation</h3></header>
                         <div class="p-5 space-y-4">
                           <div v-if="scopeIncluded.length"><div class="text-xs font-semibold uppercase tracking-wide text-gray-400">Inclus</div><ul class="mt-2 space-y-2 text-sm"><li v-for="item in scopeIncluded" :key="item" class="flex gap-2"><span class="font-bold text-emerald-600">✓</span><span class="text-gray-700">{{ item }}</span></li></ul></div>
                           <div v-if="scopeExcluded.length"><div class="text-xs font-semibold uppercase tracking-wide text-gray-400">À compléter</div><ul class="mt-2 space-y-2 text-sm"><li v-for="item in scopeExcluded" :key="item" class="flex gap-2"><span class="font-bold text-gray-400">○</span><span class="text-gray-700">{{ item }}</span></li></ul></div>
-                          <div class="rounded-2xl bg-indigo-50 p-4 text-sm text-gray-700"><div class="font-bold text-gray-900">Il ne s’agit pas encore d’un TCO complet.</div><p class="mt-1">Le coût affiché couvre actuellement l’infrastructure Cloud GPU du modèle principal.</p></div>
+                          <div class="rounded-2xl bg-indigo-50 p-4 text-sm text-gray-700"><div class="font-bold text-gray-900">Il ne s’agit pas encore d’un TCO complet.</div><p class="mt-1">Le coût affiché couvre actuellement l’infrastructure Cloud GPU du modèle principal.<span v-if="resultProfile === 'manager'"> Les API managées et l’hébergement sur site ne sont pas chiffrés ici.</span></p></div>
                         </div>
                       </section>
 
@@ -473,6 +620,8 @@
 import { computed, h, ref } from 'vue'
 import { formatNumber } from '../lib/inference/estimator.js'
 import { buildInferencePayload } from '../lib/inference/apiPayload.js'
+import { createManagerScenario, interactionsByFrequency, managerDailyRequests, managerInferenceForm, managerUseCases } from '../lib/inference/managerScenario.js'
+import { monthlyCostDifference, pricedCloudAlternatives } from '../lib/inference/cloudAlternatives.js'
 import { callInferenceApi, shareStudy } from '../lib/inference/inferenceApi.js'
 import { trackEvent } from '../lib/analytics.js'
 import ResultNavigation from '../components/simulator/ResultNavigation.vue'
@@ -499,8 +648,40 @@ const ttftOptions = [{ value: 'none', label: 'Pas de contrainte' }, { value: '50
 const generationOptions = [{ value: 'none', label: 'Je ne sais pas' }, { value: '20', label: '20 tok/s' }, { value: '40', label: '40 tok/s' }, { value: '80', label: '80 tok/s' }]
 const availabilityOptions = [{ value: 'best_effort', label: 'Best effort / sans SLA' }, { value: '99.5', label: '99.5%' }, { value: '99.9', label: '99.9%' }, { value: '99.95', label: '99.95%' }]
 const batchWindowOptions = [{ value: 'none', label: 'Je ne sais pas' }, { value: '1', label: '1 heure' }, { value: '4', label: '4 heures' }, { value: '8', label: '8 heures' }, { value: '12', label: '12 heures' }, { value: '24', label: '24 heures' }]
+const profileOptions = [
+  { value: 'architect', label: 'Architecte', description: 'Préciser la charge, le modèle et le dimensionnement.' },
+  { value: 'manager', label: 'Manager / décideur', description: 'Partir de vos utilisateurs, besoins et priorités.' },
+]
+const managerUseCaseOptions = [
+  { value: 'chat', label: 'Assistant conversationnel' },
+  { value: 'rag', label: 'Recherche dans mes documents' },
+  { value: 'agent', label: 'Assistant qui réalise des tâches' },
+  { value: 'code_assistant', label: 'Copilote pour les développeurs' },
+]
+const managerModelOptions = [
+  { value: 'lt_10b', label: 'Petit modèle / SLM (moins de 10B)' },
+  { value: '70b_plus', label: 'Grand modèle (70B et plus)' },
+]
+const managerFrequencyOptions = [
+  { value: 'light', label: 'Occasionnellement : environ 2 interactions / jour' },
+  { value: 'regular', label: 'Régulièrement : environ 5 interactions / jour' },
+  { value: 'intensive', label: 'Intensivement : environ 10 interactions / jour' },
+]
+const managerPeakOptions = [
+  { value: 'business_stable', label: 'Plutôt régulière dans la journée' },
+  { value: 'business_peak_3x', label: 'Avec des pics à certaines heures' },
+]
 
 const form = ref({ useCase: 'chat', modelProfileId: '70b_plus', requestsPerDay: '100', avgInputTokens: '15', avgOutputTokens: '200', peakFactor: 'business_peak_3x', dataSensitivity: 'internal', priority: 'cost', geography: 'france', peakConcurrency: '', contextLength: '', precision: 'unknown', ttftTarget: 'none', generationSpeedTarget: 'none', availabilityTarget: 'best_effort', ragMonthlyIndexedTokens: '', agentModelCallsPerTask: '', batchProcessingWindowHours: 'none', codeRepoAware: false })
+const profile = ref('architect')
+const resultProfile = ref('architect')
+const managerForm = ref(createManagerScenario())
+const managerVolumeError = ref('')
+const managerInteractions = computed(() => interactionsByFrequency[managerForm.value.usageFrequency] || 0)
+const managerTokenAssumptions = computed(() => managerUseCases[managerForm.value.useCase] || managerUseCases.chat)
+const managerRequestCount = computed(() => {
+  try { return managerDailyRequests(managerForm.value) } catch { return null }
+})
 const result = ref(null)
 const activeSlide = ref(0)
 const showShareModal = ref(false)
@@ -516,7 +697,20 @@ let viewedScreens = new Set()
 function trackCalculatorStart() {
   if (calculatorStarted) return
   calculatorStarted = true
-  trackEvent('infra_calculator_started')
+  trackEvent('infra_calculator_started', { profile: profile.value })
+}
+
+function changeProfile(nextProfile) {
+  if (isLoading.value || shareStatus.value === 'submitting' || nextProfile === profile.value) return
+  profile.value = nextProfile
+  resultProfile.value = nextProfile
+  result.value = null
+  errorMessage.value = ''
+  managerVolumeError.value = ''
+  activeSlide.value = 0
+  viewedScreens = new Set()
+  showShareModal.value = false
+  resetShareForm()
 }
 
 const requestsPerDayHelp = computed(() => {
@@ -537,7 +731,7 @@ function openShareDialog(ctaLocation) {
     shareStatus.value = 'error'
   }
   if (!showShareModal.value && hasShareableStudy.value) {
-    trackEvent('infra_study_form_opened', { cta_location: ctaLocation })
+    trackEvent('infra_study_form_opened', { profile: resultProfile.value, cta_location: ctaLocation })
   }
   showShareModal.value = true
 }
@@ -584,7 +778,7 @@ async function submitShareStudy(shareForm) {
     const response = await shareStudy(payload)
     shareSuccessRecipient.value = response?.recipient || recipientEmail
     shareStatus.value = 'success'
-    trackEvent('infra_study_lead_submitted')
+    trackEvent('infra_study_lead_submitted', { profile: resultProfile.value })
   } catch (error) {
     shareStatus.value = 'error'
     shareErrorMessage.value = shareErrorLabel(error)
@@ -592,13 +786,24 @@ async function submitShareStudy(shareForm) {
 }
 
 async function analyzeWorkload() {
-  if (isLoading.value) return
-  const payload = buildInferencePayload(form.value)
+  if (isLoading.value || shareStatus.value === 'submitting') return
+  let payload
+  try {
+    payload = buildInferencePayload(profile.value === 'manager' ? managerInferenceForm(managerForm.value) : form.value)
+  } catch (error) {
+    managerVolumeError.value = error.message
+    return
+  }
+  managerVolumeError.value = ''
   const eventParams = assessmentEventParams(payload)
   isLoading.value = true
+  resultProfile.value = profile.value
+  result.value = null
   errorMessage.value = ''
   activeSlide.value = 0
   viewedScreens = new Set()
+  showShareModal.value = false
+  resetShareForm()
   try {
     trackEvent('infra_assessment_submitted', eventParams)
     result.value = await callInferenceApi(payload)
@@ -615,17 +820,17 @@ async function analyzeWorkload() {
   }
 }
 
-const selectedUseCaseLabel = computed(() => useCases.find((item) => item.id === form.value.useCase)?.label || 'Workload')
+const selectedUseCaseLabel = computed(() => useCases.find((item) => item.id === (resultProfile.value === 'manager' ? managerForm.value.useCase : form.value.useCase))?.label || 'Workload')
 const slides = [{ key: 'summary', eyebrow: '1 / 4', title: 'Votre architecture', description: 'Les composants et points d’attention identifiés à partir de votre contexte.' }, { key: 'technical', eyebrow: '2 / 4', title: 'Dimensionnement technique', description: 'Estimation de la charge, de l’empreinte mémoire et de la capacité GPU nécessaire.' }, { key: 'economics', eyebrow: '3 / 4', title: 'Options d’hébergement & coûts', description: 'Configurations compatibles avec votre dimensionnement et ordre de grandeur des coûts d’infrastructure.' }, { key: 'advisory', eyebrow: '4 / 4', title: 'Points à valider', description: 'Les principaux points à confirmer avant de retenir une architecture de production.' }]
 const currentSlide = computed(() => slides[activeSlide.value])
-const hasShareableStudy = computed(() => Boolean(result.value && result.value.status !== 'api_unavailable'))
-function assessmentEventParams(payload = buildInferencePayload(form.value)) {
-  return { use_case: payload.use_case, model_class: payload.model_class, geography: payload.geography, priority: payload.priority, traffic_profile: payload.traffic_profile }
+const hasShareableStudy = computed(() => Boolean(result.value && result.value.status !== 'api_unavailable' && Number(result.value?.summary?.monthly_tokens) > 0))
+function assessmentEventParams(payload) {
+  return { profile: profile.value, use_case: payload.use_case, model_class: payload.model_class, geography: payload.geography, priority: payload.priority, traffic_profile: payload.traffic_profile }
 }
 function trackResultScreen(index) {
   if (!(Number(result.value?.summary?.monthly_tokens) > 0) || viewedScreens.has(index)) return
   viewedScreens.add(index)
-  trackEvent('infra_result_screen_viewed', { result_screen: slides[index].key })
+  trackEvent('infra_result_screen_viewed', { profile: resultProfile.value, result_screen: slides[index].key })
 }
 function selectSlide(index) {
   if (activeSlide.value === index) return
@@ -749,7 +954,7 @@ const confidenceRows = computed(() => Object.entries(result.value?.confidence ||
 const performanceResult = computed(() => result.value?.technical?.performance || null)
 const memoryResult = computed(() => result.value?.technical?.memory || null)
 const capacityCandidate = computed(() => result.value?.technical?.capacity?.reference_candidate || null)
-const currentPatternId = computed(() => patternResult.value.id || result.value?.summary?.use_case || form.value.useCase)
+const currentPatternId = computed(() => patternResult.value.id || result.value?.summary?.use_case || (resultProfile.value === 'manager' ? managerForm.value.useCase : form.value.useCase))
 const hasTechnicalSizing = computed(() => Boolean(performanceResult.value || memoryResult.value || capacityCandidate.value))
 const peakBlockTitle = computed(() => currentPatternId.value === 'batch' ? 'Charge à traiter' : 'Charge de pointe')
 const dailyVolumeLabel = computed(() => formatLargeNumber(result.value?.summary?.monthly_tokens ? Number(result.value.summary.monthly_tokens) / 30 : null) || 'À préciser')
@@ -826,6 +1031,7 @@ const patternContext = computed(() => {
 })
 const cloudComparison = computed(() => result.value?.cloud_comparison || {})
 const visibleCloudCandidates = computed(() => Array.isArray(cloudComparison.value.candidates) ? cloudComparison.value.candidates : [])
+const managerCloudAlternatives = computed(() => pricedCloudAlternatives(visibleCloudCandidates.value))
 const cloudComparisonState = computed(() => {
   const status = cloudComparison.value.status
   if (status === 'unavailable') return { title: 'Catalogue Cloud temporairement indisponible', message: 'Le sizing technique a bien été calculé mais les configurations et prix Cloud n’ont pas pu être chargés.', retry: true }
@@ -839,6 +1045,13 @@ const scenarioSelection = computed(() => result.value?.scenario_selection || {})
 const selectedScenarioCandidate = computed(() => scenarioSelection.value.selected_candidate || null)
 const selectedScenarioEconomics = computed(() => result.value?.economics?.selected_cloud_scenario || null)
 const selectedScenarioAvailable = computed(() => scenarioSelection.value.status === 'ok' && Boolean(selectedScenarioCandidate.value))
+const managerCostDifference = (candidate) => monthlyCostDifference(candidate, selectedScenarioCandidate.value, selectedScenarioEconomics.value)
+const managerCostDifferenceLabel = (candidate) => {
+  const difference = managerCostDifference(candidate)
+  if (difference === null) return ''
+  if (Math.abs(difference) < 0.01) return 'Même coût estimé que le scénario conseillé'
+  return `${difference > 0 ? '+' : '−'}${formatCurrencyAmount(Math.abs(difference), candidate.currency)} / mois vs scénario conseillé`
+}
 const strategyLabelMap = { control_and_sovereignty: 'Contrôle & souveraineté', cost: 'Optimisation du coût', latency_validation: 'Performance à valider', simplicity_validation: 'Simplicité opérationnelle' }
 const selectedStrategyLabel = computed(() => strategyLabelMap[scenarioSelection.value.strategy] || cleanText(scenarioSelection.value.strategy))
 const selectedScenarioTitle = computed(() => scenarioSelection.value.strategy === 'cost' ? 'Scénario aligné avec votre priorité coût' : scenarioSelection.value.strategy === 'latency_validation' ? 'Scénario de référence à benchmarker' : scenarioSelection.value.strategy === 'simplicity_validation' ? 'Scénario Cloud de référence' : selectedScenarioAvailable.value ? 'Scénario aligné avec vos priorités' : 'Scénario à approfondir')
@@ -851,7 +1064,7 @@ const sameCloudCandidate = (left, right) => Boolean(left && right && left.provid
 const selectedScenarioIsLowest = computed(() => sameCloudCandidate(selectedScenarioCandidate.value, scenarioSelection.value.lowest_cost_candidate))
 const selectedScenarioCostTradeoff = computed(() => {
   const tradeoff = scenarioSelection.value.cost_tradeoff || {}
-  if (!safeNumber(tradeoff.monthly_premium_vs_lowest) || safeNumber(tradeoff.monthly_premium_vs_lowest) <= 0) return ''
+  if (!safeNumber(tradeoff.monthly_premium_vs_lowest) || safeNumber(tradeoff.monthly_premium_vs_lowest) <= 0 || (resultProfile.value === 'manager' && !tradeoff.currency && !selectedScenarioEconomics.value?.currency)) return ''
   const premium = formatCurrencyAmount(tradeoff.monthly_premium_vs_lowest, tradeoff.currency || selectedScenarioEconomics.value?.currency)
   const percent = safeNumber(tradeoff.premium_percent_vs_lowest)
   return percent === null ? `${premium} / mois` : `${premium} / mois · +${formatNumber(percent)} %`
@@ -907,4 +1120,11 @@ const ConfidenceIndicator = { props: ['item'], setup(props) { return () => h('di
 <style scoped>
 .fade-enter-active,.fade-leave-active { transition: opacity 180ms ease, transform 180ms ease; }
 .fade-enter-from,.fade-leave-to { opacity: 0; transform: translateY(8px); }
+.profile-form-enter-active { transition: opacity 700ms ease, transform 700ms ease; }
+.profile-form-leave-active { transition: opacity 300ms ease, transform 300ms ease; }
+.profile-form-enter-from { opacity: 0; transform: translateX(2rem); }
+.profile-form-leave-to { opacity: 0; transform: translateX(-2rem); }
+@media (prefers-reduced-motion: reduce) {
+  .profile-form-enter-active,.profile-form-leave-active { transition-duration: 0.01ms; }
+}
 </style>
