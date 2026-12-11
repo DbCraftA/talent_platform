@@ -39,13 +39,11 @@ const services = [
             </span>
             <h3 class="mt-1 pl-11 font-cabinet-grotesk text-xl font-bold text-slate-950">{{ offer.title }}</h3>
             <p class="mt-3 text-sm leading-relaxed text-slate-900">{{ offer.description }}</p>
-            <div class="mt-auto grid grid-cols-2 gap-2 pt-5">
-              <router-link class="flex min-w-0 min-h-20 items-center justify-center rounded-xl bg-indigo-600 px-2 py-3 text-center text-sm font-bold leading-snug text-white transition-colors hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" :to="offer.link">
-                <span>Découvrir l’offre <span aria-hidden="true">→</span></span>
-              </router-link>
-              <router-link class="flex min-w-0 min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl border border-indigo-600 bg-white px-2 py-3 text-center text-sm font-bold leading-snug text-indigo-700 transition-colors hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" :to="offer.simulatorLink">
-                <span>Tester le simulateur <span aria-hidden="true">→</span></span>
-                <span v-if="offer.icon === 'code'" class="rounded-full bg-indigo-100 px-2 py-0.5 text-xs leading-tight text-indigo-800">Bientôt disponible</span>
+            <div class="mt-auto grid grid-cols-2 gap-3 pt-9">
+              <router-link class="flex min-h-12 min-w-0 items-center justify-center rounded-xl bg-indigo-600 px-2 py-2.5 text-center text-sm font-bold leading-snug text-white transition-colors hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" :to="offer.link">Découvrir l’offre</router-link>
+              <router-link class="relative flex min-h-12 min-w-0 items-center justify-center rounded-xl border border-indigo-600 bg-white px-2 py-2.5 text-center text-sm font-bold leading-snug text-indigo-700 transition-colors hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" :to="offer.simulatorLink">
+                <span>Tester le simulateur</span>
+                <span v-if="offer.icon === 'code'" class="pointer-events-none absolute -right-3 -top-3 z-10 rotate-[-12deg] whitespace-nowrap rounded-sm bg-indigo-600 px-2 py-0.5 text-[0.6rem] font-bold leading-tight text-white shadow-sm">Bientôt disponible</span>
               </router-link>
             </div>
           </div>

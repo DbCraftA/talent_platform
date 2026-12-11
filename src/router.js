@@ -19,6 +19,9 @@ import AiDevelopmentSimulator from './pages/AiDevelopmentSimulator.vue'
 import { useFormStore } from './stores/formContacterNous.js'
 import { pinia } from './main'
 import MentionsLegal from "./pages/MentionsLegal.vue";
+import Newsletter from './pages/Newsletter.vue'
+import Confidentialite from './pages/Confidentialite.vue'
+import Unsubscribe from './pages/Unsubscribe.vue'
 
 const routerHistory = createWebHistory()
 
@@ -89,6 +92,18 @@ const router = createRouter({
     {
       path: '/mentions',
       component: MentionsLegal
+    },
+    {
+      path: '/newsletter',
+      component: Newsletter
+    },
+    {
+      path: '/confidentialite',
+      component: Confidentialite
+    },
+    {
+      path: '/unsubscribe',
+      component: Unsubscribe
     },
     {
       path: '/ai-infrastructure',
